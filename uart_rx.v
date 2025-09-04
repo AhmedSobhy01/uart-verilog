@@ -26,7 +26,7 @@ module uart_rx #(parameter clk_freq = 1000000, parameter baud_rate = 9600) (
   reg [3:0] counts = 0;
   reg state = 0;
 
-  always @(posedge clk)
+  always @(posedge u_clk)
   begin
     if (rst)
     begin

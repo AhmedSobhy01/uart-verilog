@@ -28,7 +28,7 @@ module uart_tx #(parameter clk_freq = 1000000, parameter baud_rate = 9600) (
   reg [1:0] state = 2'b00;
   reg [7:0] din;
 
-  always @(posedge clk)
+  always @(posedge u_clk)
   begin
     if (rst)
     begin
@@ -41,7 +41,6 @@ module uart_tx #(parameter clk_freq = 1000000, parameter baud_rate = 9600) (
       case (state)
         2'b00:
         begin
-          $display("Time %t: State=%b, New Data=%0d, TX=%b, Done=%b", $time, state, new_data, tx, done);
           counts <= 0;
           tx <= 1'b1;
           done <= 1'b0;
