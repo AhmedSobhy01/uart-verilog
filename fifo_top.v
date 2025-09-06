@@ -25,7 +25,7 @@ module fifo_top(
 
   assign empty = (count == 0);
   assign full = (count == 16);
-  assign data_out = empty ? 8'b0 : mem[rptr];
+  assign data_out = empty ? 8'bxxxxxxxx : mem[rptr];
   assign push = fifo_en & push_en & ~full;
   assign pop = fifo_en & pop_en & ~empty;
   assign overrun = overrun_t;
