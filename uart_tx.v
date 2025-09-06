@@ -1,10 +1,10 @@
 module uart_tx #(parameter clk_freq = 1000000, parameter baud_rate = 9600) (
-  output reg tx,
-  output reg done,
   input clk,
   input rst,
   input new_data,
-  input [7:0] tx_data
+  input [7:0] tx_data,
+  output reg tx,
+  output reg done
 );
   // Generate baud rate clock
   localparam clk_count = clk_freq / baud_rate;

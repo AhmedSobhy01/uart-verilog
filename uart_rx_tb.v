@@ -11,7 +11,7 @@ module uart_rx_tb;
 
   always #0.5 clk = ~clk;
 
-  uart_rx #(.clk_freq(1000000), .baud_rate(1000000 / 2)) urx (rx_data, done_rx, clk, rst, rx);
+  uart_rx #(.clk_freq(1000000), .baud_rate(1000000 / 2)) urx(clk, rst, rx, rx_data, done_rx);
 
   integer i;
 

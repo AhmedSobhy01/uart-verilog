@@ -1,9 +1,9 @@
 module uart_rx #(parameter clk_freq = 1000000, parameter baud_rate = 9600) (
-  output reg [7:0] rx_data,
-  output reg done,
   input clk,
   input rst,
-  input rx
+  input rx,
+  output reg [7:0] rx_data,
+  output reg done
 );
   // Generate baud rate clock
   localparam clk_count = clk_freq / baud_rate;

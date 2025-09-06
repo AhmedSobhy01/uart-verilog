@@ -10,7 +10,7 @@ module uart_tx_tb;
 
   always #0.5 clk = ~clk;
 
-  uart_tx #(.clk_freq(1000000), .baud_rate(1000000 / 2)) utx (tx, done_tx, clk, rst, new_data, tx_data);
+  uart_tx #(.clk_freq(1000000), .baud_rate(1000000 / 2)) utx(clk, rst, new_data, tx_data, tx, done_tx);
 
   reg [7:0] received_data;
   integer i;
