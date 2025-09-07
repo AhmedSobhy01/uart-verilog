@@ -87,10 +87,10 @@ module uart_tx_top(
         2'b10:
         begin
           case ({sticky_parity, even_parity_sel})
-            2'b00: parity_bit <= ~data_parity;
-            2'b01: parity_bit <= data_parity;
-            2'b10: parity_bit <= 1'b1;
-            2'b11: parity_bit <= 1'b0;
+            2'b00: parity_bit <= ~data_parity; // odd parity
+            2'b01: parity_bit <= data_parity; // even parity
+            2'b10: parity_bit <= 1'b1; // sticky parity 1
+            2'b11: parity_bit <= 1'b0; // sticky parity 0
           endcase
 
           if (bit_counter != 0) begin
