@@ -12,7 +12,8 @@ module uart_rx_top_tb;
   
   integer i;
 
-  initial begin
+  initial
+  begin
     clk = 0;
     rst = 0;
     baud_pulse = 0;
@@ -27,7 +28,8 @@ module uart_rx_top_tb;
 
   reg [7:0] rx_reg = 8'h45;
 
-  initial begin
+  initial
+  begin
     rst = 1'b1;
     repeat(5) @(posedge clk);
 
