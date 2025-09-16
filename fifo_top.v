@@ -49,12 +49,10 @@ module fifo_top(
     if (rst)
     begin
       wptr <= 4'h0;
-      $display("FIFO WRITE RESET: wptr=%d, rptr=%d, reset=%d, en=%d, count=%d", wptr, rptr, rst, fifo_en, count);
     end
     else if (push)
     begin
       wptr <= (wptr + 1) & 4'hF;
-      $display("FIFO WRITE: wptr=%d, rptr=%d, reset=%d, en=%d, count=%d", wptr, rptr, rst, fifo_en, count);
     end
   end
 
@@ -64,13 +62,10 @@ module fifo_top(
     if (rst)
     begin
       rptr <= 4'h0;
-      $display("FIFO READ RESET: wptr=%d, rptr=%d, reset=%d, en=%d, count=%d", wptr, rptr, rst, fifo_en, count);
     end
     else if (pop)
     begin
       rptr <= (rptr + 1) & 4'hF;
-
-      $display("FIFO READ: wptr=%d, rptr=%d, reset=%d, en=%d, count=%d", wptr, rptr, rst, fifo_en, count);
     end
   end
 
