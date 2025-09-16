@@ -10,7 +10,8 @@ module uart_rx_top(
   output reg push,
   output reg parity_error,
   output reg framing_error,
-  output reg break_interrupt
+  output reg break_interrupt,
+  output reg [7:0] data_out
 );
 
   // FSM: 000 Idle, 001 Start Bit, 010 Read, 011 Parity, 100 Stop Bit
@@ -26,7 +27,6 @@ module uart_rx_top(
 
   reg [2:0] bit_counter;
   reg [3:0] baud_counter = 0;
-  reg [7:0] shift_reg = 0;
   reg parity_bit;
 
   always @(posedge clk or posedge rst)
@@ -85,10 +85,10 @@ module uart_rx_top(
             if (baud_counter == 5'd7)
             begin
               case (word_len_sel)
-                2'b00: shift_reg <= {3'b000, rx, shift_reg[4:1]};
-                2'b01: shift_reg <= {2'b00, rx, shift_reg[5:1]};
-                2'b10: shift_reg <= {1'b0, rx, shift_reg[6:1]};
-                2'b11: shift_reg <= {rx, shift_reg[7:1]};
+                2'b00: data_out <= {3'b000, rx, data_out[4:1]};
+                2'b01: data_out <= {2'b00, rx, data_out[5:1]};
+                2'b10: data_out <= {1'b0, rx, data_out[6:1]};
+                2'b11: data_out <= {rx, data_out[7:1]};
               endcase
               state <= 3'b010;
             end
@@ -97,8 +97,8 @@ module uart_rx_top(
               if (bit_counter == 0)
               begin
                 case ({sticky_parity, even_parity_sel})
-                  2'b00: parity_bit <= ~^{rx, shift_reg}; // odd parity
-                  2'b01: parity_bit <= ^{rx, shift_reg}; // even parity
+                  2'b00: parity_bit <= ~^{rx, data_out}; // odd parity
+                  2'b01: parity_bit <= ^{rx, data_out}; // even parity
                   2'b10: parity_bit <= ~rx; // sticky parity 1
                   2'b11: parity_bit <= rx; // sticky parity 0
                 endcase
@@ -157,5 +157,7 @@ module uart_rx_top(
       end
     end
   end
+
+
 
 endmodule
