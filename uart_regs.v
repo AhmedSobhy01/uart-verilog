@@ -17,7 +17,14 @@ module uart_regs(
   output tx_fifo_reset,
   output rx_fifo_reset,
   output [3:0] rx_fifo_threshold,
-  output reg [7:0] data_out
+  output reg [7:0] data_out,
+
+  output [7:0] fcr_out,
+  output [7:0] lcr_out,
+  output [7:0] lsr_out,
+  output [7:0] scr_out,
+  output [7:0] baud_div_lsb_out,
+  output [7:0] baud_div_msb_out
 );
   // FCR
   reg [1:0] fcr_rx_trigger_level;
@@ -224,4 +231,10 @@ module uart_regs(
       7: data_out <= scratch_reg_temp;
     endcase
 
+  assign fcr_out = {fcr_rx_trigger_level, fcr_reserved_bits, fcr_dma_enable, fcr_tx_reset, fcr_rx_reset, fcr_fifo_enable};
+  assign lcr_out = {lcr_divisor_latch_access, lcr_break_control, lcr_stick_parity, lcr_even_parity_select, lcr_parity_enable, lcr_stop_bits, lcr_word_length_select};
+  assign lsr_out = {lsr_rx_fifo_error, lsr_transmitter_empty, lsr_transmitter_holding_empty, lsr_break_interrupt, lsr_framing_error, lsr_parity_error, lsr_overrun_error, lsr_data_ready};
+  assign scr_out = scratch_reg;
+  assign baud_div_lsb_out = baud_div_lsb;
+  assign baud_div_msb_out = baud_div_msb;
 endmodule
