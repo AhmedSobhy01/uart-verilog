@@ -20,6 +20,7 @@ module uart_tx_top(
   reg [2:0] bit_counter = 0; // no of data bits
   reg [4:0] baud_counter = 5'd15;
   reg parity_bit;
+  reg [7:0] data_in_reg;
 
   // FSM: 00 Idle, 01 Start Bit, 10 Transfer, 11 Parity
   reg [1:0] state = 2'b00;
@@ -49,6 +50,7 @@ module uart_tx_top(
             end
             else
             begin
+              data_in_reg <= data_in;
               baud_counter <= 5'd15;
               state <= 2'b01;
               bit_counter <= {1'b1, word_len_sel}; // 5,6,7,8 data bits
@@ -63,10 +65,10 @@ module uart_tx_top(
         2'b01:
         begin
           case (word_len_sel)
-            2'b00: data_parity <= ^data_in[4:0];
-            2'b01: data_parity <= ^data_in[5:0];
-            2'b10: data_parity <= ^data_in[6:0];
-            2'b11: data_parity <= ^data_in[7:0];
+            2'b00: data_parity <= ^data_in_reg[4:0];
+            2'b01: data_parity <= ^data_in_reg[5:0];
+            2'b10: data_parity <= ^data_in_reg[6:0];
+            2'b11: data_parity <= ^data_in_reg[7:0];
           endcase
 
           if (baud_counter != 0) // make sure start bit is sent for 16 clocks
