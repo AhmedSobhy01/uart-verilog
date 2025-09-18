@@ -27,7 +27,16 @@ module uart_rx_top(
 
   reg [2:0] bit_counter;
   reg [3:0] baud_counter = 0;
-  reg parity_bit;
+  reg parity_error_next;
+
+  // Compare the received parity bit with the received data
+  always @*
+    case ({sticky_parity, even_parity_sel})
+      2'b00: parity_error_next = ~^{rx, data_out}; // odd parity
+      2'b01: parity_error_next = ^{rx, data_out}; // even parity
+      2'b10: parity_error_next = ~rx; // sticky parity 1
+      2'b11: parity_error_next = rx; // sticky parity 0
+    endcase
 
   always @(posedge clk or posedge rst)
   begin
@@ -96,13 +105,6 @@ module uart_rx_top(
             begin
               if (bit_counter == 0)
               begin
-                case ({sticky_parity, even_parity_sel})
-                  2'b00: parity_bit <= ~^{rx, data_out}; // odd parity
-                  2'b01: parity_bit <= ^{rx, data_out}; // even parity
-                  2'b10: parity_bit <= ~rx; // sticky parity 1
-                  2'b11: parity_bit <= rx; // sticky parity 0
-                endcase
-
                 if (parity_en == 1'b1)
                 begin
                   state <= 3'b011;
@@ -110,6 +112,7 @@ module uart_rx_top(
                 end
                 else
                 begin
+                  parity_error <= 1'b0;
                   state <= 3'b100;
                   baud_counter <= 5'd15;
                 end
@@ -128,7 +131,7 @@ module uart_rx_top(
             baud_counter <= baud_counter - 1;
             if (baud_counter == 5'd7)
             begin
-              parity_error <= parity_bit;
+              parity_error <= parity_error_next; // middle of the parity bit
               state <= 3'b011;
             end
             else if (baud_counter == 0)
@@ -145,7 +148,8 @@ module uart_rx_top(
             begin
               framing_error    <= ~rx;
               push  <= 1'b1;
-              state <= 3'b100;
+              // go idle in the middle of the stop bit so the next start bit is not detected late
+              state <= rx ? 3'b000 : 3'b100;
             end
             else if (baud_counter == 0)
             begin

@@ -16,7 +16,7 @@ module uart_regs_tb;
   wire [3:0] rx_fifo_threshold;
   wire [7:0] data_out;
 
-  uart_regs uut (clk, rst, wr_i, rd_i, rx_fifo_empty_i, rx_overrun_err, rx_parity_err, rx_framing_err, rx_break_int, addr_i, din_i, rx_fifo_data_in, tx_fifo_push, rx_fifo_pop, baud_pulse_out, tx_fifo_reset, rx_fifo_reset, rx_fifo_threshold, data_out);
+  uart_regs uut (clk, rst, wr_i, rd_i, rx_fifo_empty_i, rx_overrun_err, rx_parity_err, rx_framing_err, rx_break_int, addr_i, din_i, rx_fifo_data_in, tx_fifo_push, rx_fifo_pop, baud_pulse_out, tx_fifo_reset, rx_fifo_reset, rx_fifo_threshold, data_out, , , , , , , 1'b1, 1'b1);
 
   always #5 clk = ~clk;
 

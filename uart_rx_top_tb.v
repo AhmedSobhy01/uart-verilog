@@ -7,8 +7,9 @@ module uart_rx_top_tb;
   reg [1:0] word_len_sel;
   wire push;
   wire parity_error, framing_error, break_interrupt;
+  wire [7:0] data_out;
 
-  uart_rx_top rx_dut(clk, rst, baud_pulse, rx, sticky_parity, even_parity_sel, parity_en, word_len_sel, push, parity_error, framing_error, break_interrupt);
+  uart_rx_top rx_dut(clk, rst, baud_pulse, rx, sticky_parity, even_parity_sel, parity_en, word_len_sel, push, parity_error, framing_error, break_interrupt, data_out);
   
   integer i;
 

@@ -24,7 +24,10 @@ module uart_regs(
   output [7:0] lsr_out,
   output [7:0] scr_out,
   output [7:0] baud_div_lsb_out,
-  output [7:0] baud_div_msb_out
+  output [7:0] baud_div_msb_out,
+
+  input tx_fifo_empty_i,
+  input tx_shift_reg_empty_i
 );
   // FCR
   reg [1:0] fcr_rx_trigger_level;
@@ -72,6 +75,9 @@ module uart_regs(
   reg baud_update;
   reg [15:0] baud_counter = 0;
   reg baud_pulse = 0;
+  wire [15:0] baud_div;
+  assign baud_div = {baud_div_msb, baud_div_lsb};
+
   always @(posedge clk)
     baud_update <= wr_i & (lcr_divisor_latch_access == 1'b1) & ((addr_i == 3'b000) | (addr_i == 3'b001));
 
@@ -79,12 +85,12 @@ module uart_regs(
     if (rst)
       baud_counter <= 16'h0;
     else if (baud_update || baud_counter == 16'h0000)
-      baud_counter <= {baud_div_msb, baud_div_lsb};
+      baud_counter <= (baud_div == 0) ? 16'h0 : baud_div - 1; // one pulse every baud_div clocks
     else
       baud_counter <= baud_counter - 1;
 
   always @(posedge clk)
-    baud_pulse <= (|{baud_div_msb, baud_div_lsb}) & ~|baud_counter;
+    baud_pulse <= (|baud_div) & ~|baud_counter;
 
   assign baud_pulse_out = baud_pulse;
 
@@ -176,7 +182,8 @@ module uart_regs(
       lcr_reg_temp <= {lcr_divisor_latch_access, lcr_break_control, lcr_stick_parity, lcr_even_parity_select, lcr_parity_enable, lcr_stop_bits, lcr_word_length_select};
 
   // LSR Logic
-  reg [7:0] lsr_reg_temp;
+  wire lsr_read;
+  assign lsr_read = (rd_i == 1) & (addr_i == 3'h5);
   always @(posedge clk, posedge rst)
     if (rst)
     begin
@@ -192,15 +199,18 @@ module uart_regs(
     else
     begin
       lsr_data_ready <= ~rx_fifo_empty_i;
-      lsr_overrun_error <= rx_overrun_err;
+      lsr_transmitter_holding_empty <= tx_fifo_empty_i;
+      lsr_transmitter_empty <= tx_fifo_empty_i & tx_shift_reg_empty_i;
+      if (rx_overrun_err)
+        lsr_overrun_error <= 1'b1;
+      else if (lsr_read) // overrun stays set until LSR is read
+        lsr_overrun_error <= 1'b0;
       lsr_parity_error <= rx_parity_err;
       lsr_framing_error <= rx_framing_err;
       lsr_break_interrupt <= rx_break_int;
     end
 
   reg [7:0] lsr_temp;
-  wire lsr_read;
-  assign lsr_read = (rd_i == 1) & (addr_i == 3'h5);
   always @(posedge clk)
     if (lsr_read)
       lsr_temp <= {lsr_rx_fifo_error, lsr_transmitter_empty, lsr_transmitter_holding_empty, lsr_break_interrupt, lsr_framing_error, lsr_parity_error, lsr_overrun_error, lsr_data_ready};
